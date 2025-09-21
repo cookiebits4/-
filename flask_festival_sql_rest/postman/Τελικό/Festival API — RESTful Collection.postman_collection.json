@@ -1,0 +1,2698 @@
+{
+	"info": {
+		"_postman_id": "ba64c4d2-9952-4ed5-8008-7daa458eb0e3",
+		"name": "Festival API — RESTful Collection",
+		"description": "Refactored collection to align with RESTful conventions: resource-oriented URIs, standard methods, ISO-8601 dates, auth via bearer token, consistent status codes, and richer test scripts.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48239271",
+		"_collection_link": "https://stellamanoysaki-8930313.postman.co/workspace/c34b3f5d-c073-4342-84b7-0f7926356216/collection/48239271-ba64c4d2-9952-4ed5-8008-7daa458eb0e3?action=share&source=collection_link&creator=48239271"
+	},
+	"item": [
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Create User (signup)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('201 Created', () => pm.response.to.have.status(201));",
+									"pm.test('Returns Location header', () => pm.response.to.have.header('Location'));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Response is JSON', () => pm.response.to.have.header('Content-Type'));",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_user'));",
+									"pm.test('Matches JSON Schema', function () {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"user1\",\n  \"password\": \"pass\",\n  \"full_name\": \"manolis mamas\",\n  \"role\": \"Visitor\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/users",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login (create session) → save token_user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));",
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set('token_user', json.token);",
+									"pm.test('Token present', () => pm.expect(json.token).to.be.a('string').and.not.empty);",
+									"const __j = pm.response.json();",
+									"if (__j && __j.token) { pm.collectionVariables.set('auth_token', __j.token); }"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"org1\",\n  \"password\": \"pass\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/sessions",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"sessions"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get current user (/me)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));",
+									"const j = pm.response.json();",
+									"pm.test('Has id & username', () => {",
+									"  pm.expect(j).to.have.property('id');",
+									"  pm.expect(j).to.have.property('username');",
+									"});"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Response is JSON', () => pm.response.to.have.header('Content-Type'));",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_user'));",
+									"pm.test('Matches JSON Schema', function () {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_user}}"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/me",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout (delete current session)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('204 No Content', () => pm.response.to.have.status(204));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_user}}"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/sessions/current",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"sessions",
+								"current"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Signup organizer user (org1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('201 Created', () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Response is JSON', () => pm.response.to.have.header('Content-Type'));",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_user'));",
+									"pm.test('Matches JSON Schema', function () {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"org1\",\n  \"password\": \"pass\",\n  \"fullName\": \"petros petridis\",\n  \"role\": \"Organizer\"\n}\n"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/users/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"users",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login organizer (org1) → save token_organizer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));",
+									"",
+									"const j = pm.response.json();",
+									"",
+									"// Save token στο Environment",
+									"if (j.token) {",
+									"    pm.environment.set('token_organizer', j.token);",
+									"    pm.expect(j.token).to.be.a('string').and.not.empty;",
+									"    pm.environment.set('auth_token', j.token); // αν το χρειάζεσαι",
+									"}",
+									"",
+									"// Save organizer_id",
+									"if (j.user && j.user.id) {",
+									"    pm.environment.set('organizer_id', j.user.id);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"org1\",\n    \"password\": \"pass\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/sessions",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"sessions"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Signup artist user (artist1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('201 Created', () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Response is JSON', () => pm.response.to.have.header('Content-Type'));",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_user'));",
+									"pm.test('Matches JSON Schema', function () {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"artist1\",\n  \"password\": \"pass\",\n  \"role\": \"Artist\",\n  \"full_name\": \"giorgos georgiou\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/users",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login artist (artist1) → save token_artist",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));",
+									"",
+									"const j = pm.response.json();",
+									"",
+									"if (j && j.token) {",
+									"  pm.environment.set('token_artist', j.token);",
+									"  pm.environment.set('auth_token', j.token); ",
+									"}",
+									"if (j && j.user && j.user.id) {",
+									"  pm.environment.set('artist_id', j.user.id);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"artist1\",\n  \"password\": \"pass\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/sessions",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"sessions"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Signup staff user (staff1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('201 Created', () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Response is JSON', () => pm.response.to.have.header('Content-Type'));",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_user'));",
+									"pm.test('Matches JSON Schema', function () {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"staff1\",\n  \"password\": \"pass\",\n  \"role\": \"Staff\",\n  \"full_name\": \"dimitris dimitriou\"\n}\n"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/users",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login staff (staff1) → save token_staff",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));",
+									"",
+									"const j = pm.response.json();",
+									"",
+									"// Αποθήκευση token στο Environment",
+									"if (j.token) {",
+									"    pm.environment.set('token_staff', j.token);",
+									"    pm.expect(j.token).to.be.a('string').and.not.empty;",
+									"",
+									"    // Αν θες και ένα κοινό όνομα για auth",
+									"    pm.environment.set('auth_token', j.token);",
+									"}",
+									"",
+									"// Αποθήκευση staff_id (αν υπάρχει)",
+									"if (j.user && j.user.id) {",
+									"    pm.environment.set('staff_id', j.user.id);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"staff1\",\n  \"password\": \"pass\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/sessions",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"sessions"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Festivals",
+			"item": [
+				{
+					"name": "Create Festival (assigns ORGANIZER role to creator)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('201 Created', () => pm.response.to.have.status(201));",
+									"pm.test('Has Location', () => pm.response.to.have.header('Location'));",
+									"const j = pm.response.json(); pm.collectionVariables.set('festival_id', j.id);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('JSON body', () => pm.response.to.have.jsonBody);",
+									"const body = pm.response.json();",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_festival'));",
+									"if (Array.isArray(body)) {",
+									"  if (body.length) {",
+									"    pm.expect(body[0]).to.be.an('object');",
+									"    pm.expect(tv4.validate(body[0], schema)).to.be.true;",
+									"  } else {",
+									"    pm.expect(Array.isArray(body)).to.be.true;",
+									"  }",
+									"} else {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjE2LCJ1c2VybmFtZSI6Im9yZzEiLCJyb2xlIjoiT3JnYW5pemVyIiwiZXhwIjoxNzU4NDI4ODgzfQ.yZSCxooZtapLLKoxYGCFRszRf2Nqo7fozPtItbHdrXQ",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"festivalName\": \"Summerfest\",\n  \"description\": \"Music\",\n  \"festivalDate\": 20251115,\n  \"venue\": \"Samos Fest\",\n  \"organizerUserId\": {{organizer_id}}\n}\n"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/festivals",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Festival",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('201 Created', () => pm.response.to.have.status(201));",
+									"const j = pm.response.json();",
+									"pm.collectionVariables.set('festival_id', j.id || j.festival?.id || j.festival_id);",
+									"pm.test('Location header present', () => pm.response.to.have.header('Location'));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('JSON body', () => pm.response.to.have.jsonBody);",
+									"const body = pm.response.json();",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_festival'));",
+									"if (Array.isArray(body)) {",
+									"  if (body.length) {",
+									"    pm.expect(body[0]).to.be.an('object');",
+									"    pm.expect(tv4.validate(body[0], schema)).to.be.true;",
+									"  } else {",
+									"    pm.expect(Array.isArray(body)).to.be.true;",
+									"  }",
+									"} else {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_user}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"festival_name\": \"Aegean Fest\",\n  \"description\": \"Music & arts\",\n  \"festival_date\": \"2025-09-10\",\n  \"venue\": \"Aridea Arena\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/festivals",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Festivals (paginated)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('JSON body', () => pm.response.to.have.jsonBody);",
+									"const body = pm.response.json();",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_festival'));",
+									"if (Array.isArray(body)) {",
+									"  if (body.length) {",
+									"    pm.expect(body[0]).to.be.an('object');",
+									"    pm.expect(tv4.validate(body[0], schema)).to.be.true;",
+									"  } else {",
+									"    pm.expect(Array.isArray(body)).to.be.true;",
+									"  }",
+									"} else {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/festivals?page=1&per_page=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "per_page",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Festival by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Response is JSON', () => pm.response.to.have.header('Content-Type'));",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_festival'));",
+									"pm.test('Matches JSON Schema', function () {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Festival (PATCH)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Response is JSON', () => pm.response.to.have.header('Content-Type'));",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_festival'));",
+									"pm.test('Matches JSON Schema', function () {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_user}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": \"cooking\",\n  \"venue\": \"karaiskaki\",\n  \"status\": \"created\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Festival",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('204 No Content', () => pm.response.to.have.status(204));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInVzZXJuYW1lIjoib3JnMiIsInJvbGUiOiJPcmdhbml6ZXIiLCJleHAiOjE3NTgxNDc1ODF9.C9ObxnqKXZ1k3zSUJ3MQROIvGyrmq41pIeE_vtO-MVs",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Submission Start: CREATED → SUBMISSION",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjE2LCJ1c2VybmFtZSI6Im9yZzEiLCJyb2xlIjoiT3JnYW5pemVyIiwiZXhwIjoxNzU4NDI4ODgzfQ.yZSCxooZtapLLKoxYGCFRszRf2Nqo7fozPtItbHdrXQ",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"festivalStates\": \"b.SUBMISSION,\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Assignment Start: SUBMISSION → ASSIGNMENT",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"festivalStates\": \"c. ASSIGNMENT\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Review Start: ASSIGNMENT → REVIEW",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"festivalStates\": \"d.REVIEW\"  \r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Schedule Making: REVIEW → SCHEDULING",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"festivalStates\": \"e.SCHEDULING\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Final Submission Start: SCHEDULING → FINAL_SUBMISSION",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"festivalStates\": \"f.FINAL_SUBMISSION\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Decision Making: FINAL_SUBMISSION → DECISION",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"festivalStates\": \"g.DECISION\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Announce: DECISION → ANNOUNCED",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"festivalStates\": \"h.ANNOUNCED\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Festivals (AND-per-field; sort by date then name)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('JSON body', () => pm.response.to.have.jsonBody);",
+									"const body = pm.response.json();",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_festival'));",
+									"if (Array.isArray(body)) {",
+									"  if (body.length) {",
+									"    pm.expect(body[0]).to.be.an('object');",
+									"    pm.expect(tv4.validate(body[0], schema)).to.be.true;",
+									"  } else {",
+									"    pm.expect(Array.isArray(body)).to.be.true;",
+									"  }",
+									"} else {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/festivals?name=Aegean&description=Music arts&venue=Aridea",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals"
+							],
+							"query": [
+								{
+									"key": "name",
+									"value": "Aegean"
+								},
+								{
+									"key": "description",
+									"value": "Music arts"
+								},
+								{
+									"key": "venue",
+									"value": "Aridea"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Performances",
+			"item": [
+				{
+					"name": "Create Performance (assign ARTIST role; unique name in festival)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('201 Created', () => pm.response.to.have.status(201));",
+									"const j = pm.response.json(); pm.collectionVariables.set('performance_id', j.id);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('JSON body', () => pm.response.to.have.jsonBody);",
+									"const body = pm.response.json();",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_performance'));",
+									"if (Array.isArray(body)) {",
+									"  if (body.length) {",
+									"    pm.expect(tv4.validate(body[0], schema)).to.be.true;",
+									"  } else {",
+									"    pm.expect(Array.isArray(body)).to.be.true;",
+									"  }",
+									"} else {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInVzZXJuYW1lIjoib3JnMiIsInJvbGUiOiJPcmdhbml6ZXIiLCJleHAiOjE3NTgxNDc1ODF9.C9ObxnqKXZ1k3zSUJ3MQROIvGyrmq41pIeE_vtO-MVs",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_artist}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"festivalId\": {{festival_id}},\n  \"performanceName\": \"Spirit of the stage\",\n  \"description\": \"Set the lights\",\n  \"genre\": \"Rock\",\n  \"duration\": 60,\n  \"bandMembers\": [\"artist1\"],\n  \"technicalRequirements\": \"base64:...\", \n  \"setlist\": [\"Intro\", \"Song A\", \"Song B\"],\n  \"merchandiseItems\": [\n    { \"name\": \"T-Shirt\", \"type\": \"apparel\", \"price\": 20 },\n    { \"name\": \"CD\", \"type\": \"media\", \"price\": 10 }\n  ],\n  \"preferredRehearsalTimes\": [\"2025-09-08T12:00:00Z\"],\n  \"preferredPerformanceSlots\": [\"2025-09-10T20:00:00Z\"]\n}\n"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Performance",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('201 Created', () => pm.response.to.have.status(201));",
+									"const j = pm.response.json();",
+									"pm.collectionVariables.set('performance_id', j.id || j.performance?.id || j.performance_id);"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('JSON body', () => pm.response.to.have.jsonBody);",
+									"const body = pm.response.json();",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_performance'));",
+									"if (Array.isArray(body)) {",
+									"  if (body.length) {",
+									"    pm.expect(tv4.validate(body[0], schema)).to.be.true;",
+									"  } else {",
+									"    pm.expect(Array.isArray(body)).to.be.true;",
+									"  }",
+									"} else {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_user}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"performance_name\": \"Main Stage Set\",\n  \"description\": \"Rock set\",\n  \"genre\": \"Rock\",\n  \"duration\": 60,\n  \"band_members\": [\n    \"12\",\n    \"34\",\n    \"56\"\n  ],\n  \"festival_id\": \"{{festival_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Performances (paginated)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('JSON body', () => pm.response.to.have.jsonBody);",
+									"const body = pm.response.json();",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_performance'));",
+									"if (Array.isArray(body)) {",
+									"  if (body.length) {",
+									"    pm.expect(tv4.validate(body[0], schema)).to.be.true;",
+									"  } else {",
+									"    pm.expect(Array.isArray(body)).to.be.true;",
+									"  }",
+									"} else {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/performances?page=1&per_page=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "per_page",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Performances of a Festival",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Response is JSON', () => pm.response.to.have.header('Content-Type'));",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_festival'));",
+									"pm.test('Matches JSON Schema', function () {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}/performances",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}",
+								"performances"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Performance by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Response is JSON', () => pm.response.to.have.header('Content-Type'));",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_performance'));",
+									"pm.test('Matches JSON Schema', function () {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Performance (PATCH)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Response is JSON', () => pm.response.to.have.header('Content-Type'));",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_performance'));",
+									"pm.test('Matches JSON Schema', function () {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_user}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": \"Updated rock set\",\n  \"duration\": 75\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Performance",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('204 No Content', () => pm.response.to.have.status(204));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_user}}"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Band Member Addition (grants ARTIST role in festival)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_artist}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user\": \"artist1\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}/band-members",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}",
+								"band-members"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Performance Submission (CREATED → SUBMITTED; festival must be SUBMISSION)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_artist}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}/submit",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}",
+								"submit"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Withdrawal (allowed only before SUBMITTED → expect 409 after submission)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_artist}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Staff Assignment (ASSIGNMENT only; exactly one STAFF)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"user\": \"staff1\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}/assign-staff",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}",
+								"assign-staff"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Performance Review (by assigned STAFF; REVIEW state)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_staff}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"score\": 8.5,\n  \"comments\": \"Solid set. Check power needs.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}/review",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}",
+								"review"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Performance Approval (SCHEDULING only)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}/approve",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}",
+								"approve"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Performance Rejection (requires reason; context-dependent)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 or 409/422', () => pm.expect([200,409,422]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Does not fit the theme\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}/reject",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}",
+								"reject"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Performance Final Submission (locks details; FINAL_SUBMISSION only)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_artist}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"setlist\": [\n    \"Intro\",\n    \"Song A\",\n    \"Song B\",\n    \"Encore\"\n  ],\n  \"preferred_rehearsal_times\": [\n    \"2025-09-08T14:00:00Z\"\n  ],\n  \"preferred_performance_slots\": [\n    \"2025-09-10T21:00:00Z\"\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}/final-submission",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}",
+								"final-submission"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Performance Acceptance (DECISION only;→ SCHEDULED)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}/accept",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}",
+								"accept"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Performances (AND-per-field; sort by genre then name)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('JSON body', () => pm.response.to.have.jsonBody);",
+									"const body = pm.response.json();",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_performance'));",
+									"if (Array.isArray(body)) {",
+									"  if (body.length) {",
+									"    pm.expect(tv4.validate(body[0], schema)).to.be.true;",
+									"  } else {",
+									"    pm.expect(Array.isArray(body)).to.be.true;",
+									"  }",
+									"} else {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_artist}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/performances?name=Main Stage&artists=artist1&genre=Rock",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances"
+							],
+							"query": [
+								{
+									"key": "name",
+									"value": "Main Stage"
+								},
+								{
+									"key": "artists",
+									"value": "artist1"
+								},
+								{
+									"key": "genre",
+									"value": "Rock"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "View Performance (role-based fields)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 OK', () => pm.response.to.have.status(200));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Response is JSON', () => pm.response.to.have.header('Content-Type'));",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_performance'));",
+									"pm.test('Matches JSON Schema', function () {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_artist}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token_artist}}",
+						"type": "string"
+					}
+				]
+			},
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"exec": [
+							""
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Negative & Constraints",
+			"item": [
+				{
+					"name": "Create Performance as STAFF (expect 403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('JSON body', () => pm.response.to.have.jsonBody);",
+									"const body = pm.response.json();",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_performance'));",
+									"if (Array.isArray(body)) {",
+									"  if (body.length) {",
+									"    pm.expect(tv4.validate(body[0], schema)).to.be.true;",
+									"  } else {",
+									"    pm.expect(Array.isArray(body)).to.be.true;",
+									"  }",
+									"} else {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_staff}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"festival_id\": \"{{festival_id}}\",\n  \"performance_name\": \"X\",\n  \"description\": \"\",\n  \"genre\": \"\",\n  \"duration\": 0,\n  \"band_members\": []\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Duplicate Performance Name in Festival (expect 409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('JSON body', () => pm.response.to.have.jsonBody);",
+									"const body = pm.response.json();",
+									"const schema = JSON.parse(pm.collectionVariables.get('schema_performance'));",
+									"if (Array.isArray(body)) {",
+									"  if (body.length) {",
+									"    pm.expect(tv4.validate(body[0], schema)).to.be.true;",
+									"  } else {",
+									"    pm.expect(Array.isArray(body)).to.be.true;",
+									"  }",
+									"} else {",
+									"  pm.response.to.have.jsonSchema(schema);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_artist}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"festival_id\": \"{{festival_id}}\",\n  \"performance_name\": \"Main Stage Set\",\n  \"description\": \"d\",\n  \"genre\": \"Rock\",\n  \"duration\": 50,\n  \"band_members\": [\n    \"artist1\"\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Artist tries to Review (expect 403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_artist}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"score\": 10,\n  \"comments\": \"Self review?\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/performances/{{performance_id}}/review",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"performances",
+								"{{performance_id}}",
+								"review"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Festival not in CREATED (expect 409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token_organizer}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/festivals/{{festival_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals",
+								"{{festival_id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Rate Limit Tests",
+			"item": [
+				{
+					"name": "Trigger Rate Limit (expect 429)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('429 Too Many Requests or 200 (when RL disabled)', function(){",
+									"  pm.expect([200,429]).to.include(pm.response.code);",
+									"});",
+									"if (pm.response.code === 429) {",
+									"  pm.test('Has Retry-After header', () => pm.expect(pm.response.headers.has('Retry-After')).to.be.true);",
+									"}"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableRetries": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/festivals",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"festivals"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer"
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"",
+					"// Auto-attach Authorization from a unified auth_token if the request has no Authorization header.",
+					"(function () {",
+					"  const hasAuthHeader = (pm.request.headers.has('Authorization'));",
+					"  const token = pm.collectionVariables.get('auth_token');",
+					"  if (!hasAuthHeader && token) {",
+					"    pm.request.headers.add({ key: 'Authorization', value: 'Bearer ' + token });",
+					"  }",
+					"})();"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:5000"
+		},
+		{
+			"key": "festival_id",
+			"value": "1"
+		},
+		{
+			"key": "performance_id",
+			"value": "1"
+		},
+		{
+			"key": "page",
+			"value": "1"
+		},
+		{
+			"key": "per_page",
+			"value": "10"
+		},
+		{
+			"key": "schema_user",
+			"value": "{\"type\": \"object\", \"required\": [\"id\", \"username\", \"full_name\", \"roles\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"username\": {\"type\": \"string\"}, \"full_name\": {\"type\": \"string\"}, \"roles\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"VISITOR\", \"ARTIST\", \"ORGANIZER\", \"STAFF\"]}}}, \"additionalProperties\": true}"
+		},
+		{
+			"key": "schema_festival",
+			"value": "{\"type\": \"object\", \"required\": [\"id\", \"festival_name\", \"festival_date\", \"venue\", \"status\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"festival_name\": {\"type\": \"string\"}, \"description\": {\"type\": [\"string\", \"null\"]}, \"festival_date\": {\"type\": \"string\", \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"}, \"venue\": {\"type\": \"string\"}, \"status\": {\"type\": \"string\", \"enum\": [\"created\", \"submission\", \"assignment\", \"review\", \"scheduling\", \"final_submission\", \"decision\", \"announced\"]}}, \"additionalProperties\": true}"
+		},
+		{
+			"key": "schema_performance",
+			"value": "{\"type\": \"object\", \"required\": [\"id\", \"festival_id\", \"performance_name\", \"genre\", \"duration\", \"state\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"festival_id\": {\"type\": \"integer\"}, \"performance_name\": {\"type\": \"string\"}, \"description\": {\"type\": [\"string\", \"null\"]}, \"genre\": {\"type\": \"string\"}, \"duration\": {\"type\": \"number\", \"minimum\": 1}, \"band_members\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"technical_requirements\": {\"type\": [\"string\", \"null\"]}, \"setlist\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"preferred_rehearsal_times\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"preferred_performance_slots\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"state\": {\"type\": \"string\", \"enum\": [\"created\", \"submitted\", \"scheduled\", \"rejected\"]}}, \"additionalProperties\": true}"
+		},
+		{
+			"key": "organizer_id",
+			"value": ""
+		}
+	]
+}

@@ -1,0 +1,473 @@
+{
+  "info": {
+    "name": "Flask Festival REST",
+    "_postman_id": "f3b64247-af07-4c9b-b0b6-ef45e5bdd08a",
+    "description": "RESTful collection for Flask Festival API (/api).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "token_organizer",
+      "value": ""
+    },
+    {
+      "key": "token_artist",
+      "value": ""
+    },
+    {
+      "key": "organizer_user_id",
+      "value": "1"
+    },
+    {
+      "key": "artist_id_artist",
+      "value": "1"
+    },
+    {
+      "key": "festival_id",
+      "value": "1"
+    },
+    {
+      "key": "performance_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create User (Organizer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"org1\",\n  \"password\": \"pass\",\n  \"fullName\": \"Organizer One\",\n  \"role\": \"Organizer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create User (Artist)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"art1\",\n  \"password\": \"pass\",\n  \"fullName\": \"Artist One\",\n  \"role\": \"Artist\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get User #1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "Login Organizer → save token_organizer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sessions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sessions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"org1\",\n  \"password\": \"pass\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('token_organizer', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Artist → save token_artist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sessions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sessions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"art1\",\n  \"password\": \"pass\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('token_artist', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Festivals",
+      "item": [
+        {
+          "name": "Create Festival",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_organizer}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/festivals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "festivals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"festivalName\": \"Aegean Fest\",\n  \"description\": \"Music & arts\",\n  \"festivalDate\": 20250910,\n  \"venue\": \"Aridea Arena\",\n  \"organizerUserId\": \"{{organizer_user_id}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('festival_id', pm.response.json().festival.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Festivals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/festivals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "festivals"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Festival by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/festivals/{{festival_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "festivals",
+                "{{festival_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Patch Festival state to d.REVIEW",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_organizer}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/festivals/{{festival_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "festivals",
+                "{{festival_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"festivalStates\": \"d.REVIEW\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Festival",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_organizer}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/festivals/{{festival_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "festivals",
+                "{{festival_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Performances",
+      "item": [
+        {
+          "name": "Create Performance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_artist}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/performances",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "performances"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"performanceName\": \"Main Stage Set\",\n  \"description\": \"Rock set\",\n  \"genre\": \"Rock\",\n  \"duration\": 60,\n  \"bandMembers\": \"12,34,56\",\n  \"artistId\": \"{{artist_id_artist}}\",\n  \"role\": \"a.CREATED\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('performance_id', pm.response.json().performance.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Performances",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/performances",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "performances"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Performance by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/performances/{{performance_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "performances",
+                "{{performance_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Patch Performance",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_artist}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/performances/{{performance_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "performances",
+                "{{performance_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated rock set\",\n  \"duration\": 75\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Performance",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/performances/{{performance_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "performances",
+                "{{performance_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"token_artist\""
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
